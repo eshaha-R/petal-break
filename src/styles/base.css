@@ -1,0 +1,200 @@
+:root {
+  /* game colours */
+  --lavender: #cdb9f4;
+  --lavender-deep: #7f63c9;
+  --pink: #f8bdd3;
+  --pink-deep: #c9567f;
+  --mint: #b7e9d1;
+  --mint-deep: #2f8a66;
+  --peach: #ffd2b5;
+  --blue: #bfe0f6;
+  --butter: #fbe8a6;
+
+  /* device */
+  --ink: #3a2e4f;
+  --ink-soft: #625574;
+  --cream: #fff8ec;
+  --paper: #fffdf8;
+  --shell: #f0e5d3;
+  --shell-dark: #dccbaf;
+  --shell-line: #e1a5b2;
+  --bezel: #f4bac6;
+  --bezel-dark: #e39aab;
+  --screen: #44808a;
+  --screen-dark: #376d76;
+  --navy: #3c4878;
+
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius: 14px;
+  --shadow-pop: 0 4px 0 var(--ink);
+
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background-color: #f6dfe4;
+  /* tiny pixel hearts and sparkles, drawn inline */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' shape-rendering='crispEdges'%3E%3Cg fill='%23f0c9d3'%3E%3Crect x='6' y='8' width='2' height='2'/%3E%3Crect x='10' y='8' width='2' height='2'/%3E%3Crect x='4' y='10' width='10' height='2'/%3E%3Crect x='6' y='12' width='6' height='2'/%3E%3Crect x='8' y='14' width='2' height='2'/%3E%3C/g%3E%3Cg fill='%23fff3f0'%3E%3Crect x='33' y='30' width='2' height='6'/%3E%3Crect x='31' y='32' width='6' height='2'/%3E%3C/g%3E%3C/svg%3E");
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--butter);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--ink);
+  border-radius: 8px;
+}
+
+/* headings receive focus programmatically on screen changes; no ring needed there */
+[tabindex='-1']:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+/* ---------- shared UI ---------- */
+
+.card {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  padding: 14px;
+}
+
+.card h2,
+.card h3 {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+
+.btn {
+  --btn-bg: var(--butter);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--btn-bg);
+  box-shadow: 0 4px 0 var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.btn.block {
+  width: 100%;
+}
+
+.btn.ghost {
+  --btn-bg: var(--cream);
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--chip, var(--cream));
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.screen-pad {
+  padding: 12px;
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.pop-in {
+  animation: pop-in 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

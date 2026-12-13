@@ -1,0 +1,303 @@
+.garden-scene {
+  position: relative;
+  aspect-ratio: 160 / 150;
+  width: 100%;
+  overflow: hidden;
+  background: #cbb9f0;
+}
+
+.garden-scene > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 0 2px;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+}
+
+button.plot:hover,
+button.plot[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.plot-label {
+  font-size: clamp(6px, 1.9vw, 8px);
+  padding: 4px 6px;
+  background: var(--plot);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 var(--ink);
+  white-space: nowrap;
+}
+
+.bloom-sparkle,
+.grew-sparkle {
+  position: absolute;
+  top: 6%;
+  right: 12%;
+  color: #fff;
+  font-size: 16px;
+  text-shadow: 0 0 2px var(--ink);
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.grew-sparkle {
+  left: 14%;
+  right: auto;
+  color: var(--butter);
+  font-size: 20px;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* falling cherry petals */
+.petals span {
+  position: absolute;
+  top: -4%;
+  left: calc(4% + var(--i) * 6.7%);
+  width: 6px;
+  height: 5px;
+  background: #f7b3cf;
+  border-radius: 6px 0;
+  box-shadow: 1px 1px 0 #e98fb3;
+  animation: fall calc(7s + var(--i) * 0.9s) linear infinite;
+  animation-delay: calc(var(--i) * -1.3s);
+  pointer-events: none;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(28px, 330px) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petals,
+  .bloom-sparkle,
+  .grew-sparkle {
+    animation: none;
+  }
+  .petals {
+    display: none;
+  }
+}
+
+.tight {
+  margin: 0 0 8px;
+}
+
+.small {
+  font-size: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.today-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.today-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--chip);
+  font-weight: 800;
+}
+
+.today-list li.done {
+  opacity: 0.75;
+}
+
+.today-list .num {
+  font-size: 9px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.today-list .mins {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.plot-card {
+  border-top: 10px solid var(--plot);
+}
+
+.growth-bar {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+
+.growth-bar span {
+  flex: 1;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--cream);
+}
+
+.growth-bar span.on {
+  background: var(--plot);
+}
+
+.eyebrow {
+  font-size: 8px;
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+}
+
+.intro-card,
+.result-card {
+  border-top: 12px solid var(--plot);
+}
+
+.intro-card h2,
+.result-card h2 {
+  font-size: 14px;
+}
+
+.howto {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+h3.tinted {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--plot);
+  border: 2px solid var(--ink);
+}
+
+.results,
+.plant-stats {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.results li,
+.plant-stats li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.nudge ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.week {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.week li.today {
+  background: var(--butter);
+}
+
+.week .dow {
+  font-size: 7px;
+}
+
+.week .stamp {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px dashed var(--ink-soft);
+  display: grid;
+  place-items: center;
+}
+
+.week li.bloom .stamp,
+.week li.sprout .stamp {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--pink);
+}
+
+.week li.sprout .stamp {
+  background: var(--mint);
+}
+
+.week .stamp svg {
+  width: 20px;
+  height: 20px;
+}
+
+code {
+  font-size: 0.9em;
+  background: var(--cream);
+  padding: 0 4px;
+  border-radius: 4px;
+}
