@@ -19,8 +19,8 @@ const noFocus = (e: PointerEvent) => e.preventDefault()
 const heart = iconArt('heart')
 const emptyHeart: PixelArt = { ...heart, palette: { ...heart.palette, r: '#e9dde6', R: '#cbbccc', w: '#f8f1f6' } }
 
-export function FivePetals({ dateKey, saved, onSave, onFinish }: GameProps<FivePetalsState>) {
-  const answer = useMemo(() => dailyAnswer(dateKey), [dateKey])
+export function FivePetals({ dateKey, round, saved, onSave, onFinish }: GameProps<FivePetalsState>) {
+  const answer = useMemo(() => dailyAnswer(dateKey, round), [dateKey, round])
   const [guesses, setGuesses] = useState<string[]>(saved?.guesses ?? [])
   const [current, setCurrent] = useState('')
   const [message, setMessage] = useState('')
@@ -92,7 +92,13 @@ export function FivePetals({ dateKey, saved, onSave, onFinish }: GameProps<FiveP
   const finish = () =>
     onFinish(
       won
-        ? { won: true, headline: `Bloomed in ${guesses.length}/${MAX_GUESSES}`, detail: `${PRAISE[guesses.length - 1]}. The word was ${answer.toUpperCase()}.` }
+        ? {
+            won: true,
+            headline: `Bloomed in ${guesses.length}/${MAX_GUESSES}`,
+            detail: `${PRAISE[guesses.length - 1]}. The word was ${answer.toUpperCase()}.`,
+            perfect: guesses.length <= 3,
+            perfectNote: 'solved in 3 or fewer',
+          }
         : { won: false, headline: `The word was ${answer.toUpperCase()}`, detail: 'Tricky one. Your lavender still grew.' },
     )
 

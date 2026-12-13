@@ -8,7 +8,8 @@
 
 .five-petals,
 .leaf-hunt,
-.twin-blooms {
+.twin-blooms,
+.peek-a-bloom {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -19,7 +20,8 @@
 
 .fp-top,
 .lh-top,
-.tb-top {
+.tb-top,
+.pb-top {
   width: 100%;
   display: flex;
   align-items: center;
@@ -34,7 +36,8 @@
 
 .fp-title,
 .lh-title,
-.tb-title {
+.tb-title,
+.pb-title {
   font-size: 10px;
 }
 
@@ -50,7 +53,8 @@
 
 .fp-message,
 .lh-message,
-.tb-message {
+.tb-message,
+.pb-message {
   min-height: 1.4em;
   margin: 0;
   color: var(--cream);
@@ -204,7 +208,8 @@
 
 .fp-end,
 .lh-end,
-.tb-end {
+.tb-end,
+.pb-end {
   width: 100%;
   display: grid;
   gap: 10px;
@@ -212,7 +217,8 @@
 }
 
 .fp-end .pixel,
-.tb-end .pixel {
+.tb-end .pixel,
+.pb-end .pixel {
   margin: 0;
   color: var(--butter);
   font-size: 12px;
@@ -255,7 +261,7 @@
 .lh-board {
   --n: 8;
   position: relative;
-  width: min(100%, 44dvh, 360px);
+  width: min(100%, 46dvh, 380px);
   aspect-ratio: 1;
   display: grid;
   grid-template-rows: repeat(var(--n), 1fr);
@@ -288,7 +294,7 @@
   border: 0;
   background: none;
   font-family: var(--font-pixel);
-  font-size: clamp(11px, 3.4vw, 15px);
+  font-size: clamp(10px, 3vw, 14px);
   touch-action: none;
 }
 
@@ -312,19 +318,19 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
 }
 
 .lh-words li {
-  padding: 5px 4px;
+  padding: 4px 2px;
   text-align: center;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--cream);
   font-weight: 800;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  letter-spacing: 0.02em;
 }
 
 .lh-words li.found {

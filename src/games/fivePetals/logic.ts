@@ -23,12 +23,13 @@ export function isValidWord(word: string): boolean {
   return valid().has(word.toLowerCase())
 }
 
-// A fixed shuffle of the answer list; day N takes entry N, so no word repeats
-// until the whole list has been used (605 days).
+// A fixed shuffle of the answer list. Each day has three slots (one per break), so
+// day N, break k takes entry 3N + k and no word repeats until the whole list has
+// been used (621 words, about 200 days even if you play Five Petals every break).
 const CYCLE = shuffle(ANSWERS, mulberry32(0x5eed_f10e))
 
-export function dailyAnswer(dateKey: string): string {
-  const n = dayNumber(dateKey)
+export function dailyAnswer(dateKey: string, round = 0): string {
+  const n = dayNumber(dateKey) * 3 + round
   return CYCLE[((n % CYCLE.length) + CYCLE.length) % CYCLE.length]
 }
 

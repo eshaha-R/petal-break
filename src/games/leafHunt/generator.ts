@@ -120,12 +120,48 @@ export function findOccurrences(grid: string[][], word: string): Cell[][] {
   return hits
 }
 
-export function buildWordSearch(words: string[], size: number, rng: Rng, attempts = 30): WordSearch {
+export interface BuildOptions {
+  directions?: Direction[]
+  /** Near-miss fragments to scatter (a word minus its last letter, possibly reversed). */
+  decoys?: number
+}
+
+/**
+ * Writes "near misses" into empty cells: the start of a target word that stops one
+ * letter short. They make a quick scan for the first letters much less reliable.
+ */
+export function addDecoys(
+  grid: (string | null)[][],
+  words: string[],
+  count: number,
+  rng: Rng,
+  directions: Direction[],
+): number {
+  const size = grid.length
+  let placed = 0
+  for (let tries = 0; placed < count && tries < count * 60; tries++) {
+    const word = words[randInt(rng, words.length)]
+    if (word.length < 4) continue
+    const frag = word.slice(0, word.length - 1 - randInt(rng, 2))
+    const c: Candidate = { row: randInt(rng, size), col: randInt(rng, size), dir: directions[randInt(rng, directions.length)] }
+    const cells = cellsFor(frag, c)
+    const free = cells.every(([r, col]) => r >= 0 && r < size && col >= 0 && col < size && grid[r][col] === null)
+    if (!free) continue
+    cells.forEach(([r, col], i) => (grid[r][col] = frag[i]))
+    placed++
+  }
+  return placed
+}
+
+export function buildWordSearch(words: string[], size: number, rng: Rng, attempts = 30, options: BuildOptions = {}): WordSearch {
+  const directions = options.directions ?? FRIENDLY_DIRECTIONS
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const placements = placeWords(words, size, rng)
+    const placements = placeWords(words, size, rng, directions)
     if (!placements) continue
-    const grid: string[][] = Array.from({ length: size }, () => Array(size).fill(''))
-    for (const p of placements) p.cells.forEach(([r, c], i) => (grid[r][c] = p.word[i]))
+    const draft: (string | null)[][] = Array.from({ length: size }, () => Array(size).fill(null))
+    for (const p of placements) p.cells.forEach(([r, c], i) => (draft[r][c] = p.word[i]))
+    if (options.decoys) addDecoys(draft, words, options.decoys, rng, directions)
+    const grid: string[][] = draft.map((row) => row.map((ch) => ch ?? ''))
     for (let r = 0; r < size; r++)
       for (let c = 0; c < size; c++) if (!grid[r][c]) grid[r][c] = FILLER[randInt(rng, FILLER.length)]
 
@@ -155,15 +191,38 @@ export interface DailyLeafHunt extends WordSearch {
 
 const THEME_CYCLE = shuffle(THEMES, mulberry32(0x1eaf_0001))
 
-export const LEAF_HUNT_SIZE = 8
-export const LEAF_HUNT_WORDS = 6
+export const LEAF_HUNT_SIZE = 10
+export const LEAF_HUNT_WORDS = 8
+export const LEAF_HUNT_DECOYS = 6
 
-export function dailyLeafHunt(dateKey: string): DailyLeafHunt {
-  const n = dayNumber(dateKey)
+/** Placement directions, weighted so roughly half the words are diagonal and half run backwards. */
+const HARD_DIRECTIONS: Direction[] = [...ALL_DIRECTIONS, [1, 1], [-1, -1], [-1, 1], [1, -1]]
+
+/** The puzzle for one break: date and break index pick the theme, words and layout. */
+export function dailyLeafHunt(dateKey: string, round = 0): DailyLeafHunt {
+  const n = dayNumber(dateKey) * 3 + round
   const theme = THEME_CYCLE[((n % THEME_CYCLE.length) + THEME_CYCLE.length) % THEME_CYCLE.length]
-  const rng = rngFor(dateKey, 'leaf-hunt')
+  const rng = rngFor(dateKey, `leaf-hunt#${round}`)
   const words = pickN(theme.words, LEAF_HUNT_WORDS, rng).sort((a, b) => a.length - b.length || a.localeCompare(b))
-  return { theme, words, ...buildWordSearch(words, LEAF_HUNT_SIZE, rng) }
+  let best: WordSearch | null = null
+  for (let tries = 0; tries < 12; tries++) {
+    const ws = buildWordSearch(words, LEAF_HUNT_SIZE, rng, 40, { directions: HARD_DIRECTIONS, decoys: LEAF_HUNT_DECOYS })
+    if (!best || easyCount(ws) < easyCount(best)) best = ws
+    if (easyCount(ws) <= MAX_EASY_WORDS) break
+  }
+  return { theme, words, ...(best as WordSearch) }
+}
+
+/** At most this many words may read the "easy" way (left to right, or top to bottom). */
+export const MAX_EASY_WORDS = 2
+
+export function easyCount(ws: WordSearch): number {
+  return ws.placements.filter((p) => {
+    const [a, b] = [p.cells[0], p.cells[1]]
+    const dr = b[0] - a[0]
+    const dc = b[1] - a[1]
+    return (dr === 0 && dc === 1) || (dr === 1 && dc === 0)
+  }).length
 }
 
 /** Cells on the straight line from a to b, or null if a and b are not in line. */

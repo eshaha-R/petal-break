@@ -37,17 +37,23 @@ describe('word lists', () => {
 })
 
 describe('dailyAnswer', () => {
-  it('is deterministic per date and does not repeat within a cycle', () => {
-    expect(dailyAnswer('2026-12-13')).toBe(dailyAnswer('2026-12-13'))
+  it('is deterministic per date and break, and does not repeat within a cycle', () => {
+    expect(dailyAnswer('2026-12-13', 1)).toBe(dailyAnswer('2026-12-13', 1))
     const seen = new Set<string>()
     const start = new Date(2026, 0, 1)
-    for (let i = 0; i < ANSWERS.length; i++) {
+    const days = Math.floor(ANSWERS.length / 3)
+    for (let i = 0; i < days; i++) {
       const d = new Date(start)
       d.setDate(start.getDate() + i)
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-      seen.add(dailyAnswer(key))
+      for (const round of [0, 1, 2]) seen.add(dailyAnswer(key, round))
     }
-    expect(seen.size).toBe(ANSWERS.length)
+    expect(seen.size).toBe(days * 3)
+  })
+
+  it('gives each break of a day a different word', () => {
+    const words = [0, 1, 2].map((r) => dailyAnswer('2026-12-13', r))
+    expect(new Set(words).size).toBe(3)
   })
 })
 

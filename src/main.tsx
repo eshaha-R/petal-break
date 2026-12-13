@@ -8,6 +8,7 @@ import './styles/base.css'
 import './styles/handheld.css'
 import './styles/garden.css'
 import './styles/games.css'
+import './styles/v2.css'
 import App from './App'
 import { SaveProvider } from './lib/SaveContext'
 

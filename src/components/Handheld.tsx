@@ -3,7 +3,7 @@ import { iconArt } from '../pixel/icons'
 import { Sprite } from '../pixel/Sprite'
 import type { PixelArt } from '../pixel/canvas'
 
-export type NavView = 'garden' | 'week' | 'how' | 'about'
+export type NavView = 'garden' | 'week' | 'how' | 'more'
 
 interface HandheldProps {
   title: string
@@ -44,7 +44,7 @@ export function Handheld({ title, hearts, active, onNavigate, children }: Handhe
                 <span
                   className="hearts"
                   role="img"
-                  aria-label={`${hearts.filled} of ${hearts.total} games done today`}
+                  aria-label={`${hearts.filled} of ${hearts.total} breaks left today`}
                 >
                   {Array.from({ length: hearts.total }, (_, i) => (
                     <Sprite key={i} art={i < hearts.filled ? heart : emptyHeart} />
@@ -89,7 +89,7 @@ export function Handheld({ title, hearts, active, onNavigate, children }: Handhe
           <div className="keys">
             <NavKey view="week" label="WEEK" color="var(--peach)" active={active} onNavigate={onNavigate} />
             <NavKey view="how" label="HOW TO" color="var(--blue)" active={active} onNavigate={onNavigate} />
-            <NavKey view="about" label="ABOUT" color="var(--lavender)" active={active} onNavigate={onNavigate} />
+            <NavKey view="more" label="MORE" color="var(--lavender)" active={active} onNavigate={onNavigate} />
           </div>
         </nav>
       </div>

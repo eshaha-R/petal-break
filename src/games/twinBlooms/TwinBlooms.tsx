@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ICON_LABELS, iconArt } from '../../pixel/icons'
 import { Sprite } from '../../pixel/Sprite'
 import type { GameProps } from '../types'
-import { dailyDeck, PAIRS, rating } from './deck'
+import { dailyDeck, PAIRS, PERFECT_MOVES, rating } from './deck'
 
 export interface TwinBloomsState {
   matched: number[]
@@ -13,8 +13,8 @@ const FACE_COLORS = ['var(--lavender)', 'var(--mint)', 'var(--peach)', 'var(--bl
 const back = iconArt('flower')
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
-export function TwinBlooms({ dateKey, saved, onSave, onFinish }: GameProps<TwinBloomsState>) {
-  const deck = useMemo(() => dailyDeck(dateKey), [dateKey])
+export function TwinBlooms({ dateKey, round, saved, onSave, onFinish }: GameProps<TwinBloomsState>) {
+  const deck = useMemo(() => dailyDeck(dateKey, round), [dateKey, round])
   const [matched, setMatched] = useState<number[]>(saved?.matched ?? [])
   const [moves, setMoves] = useState(saved?.moves ?? 0)
   const [flipped, setFlipped] = useState<number[]>([])
@@ -58,7 +58,13 @@ export function TwinBlooms({ dateKey, saved, onSave, onFinish }: GameProps<TwinB
   }
 
   const finish = () =>
-    onFinish({ won: true, headline: `All pairs in ${moves} moves`, detail: `${rating(moves)}.` })
+    onFinish({
+      won: true,
+      headline: `All pairs in ${moves} moves`,
+      detail: `${rating(moves)}.`,
+      perfect: moves <= PERFECT_MOVES,
+      perfectNote: `${PERFECT_MOVES} moves or fewer`,
+    })
 
   return (
     <div className="twin-blooms">

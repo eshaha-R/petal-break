@@ -37,3 +37,10 @@ export function prettyDate(key: string): string {
     .toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
     .toUpperCase()
 }
+
+/** The date key `n` days after `key` (negative for before). */
+export function addDays(key: string, n: number): string {
+  const d = fromDateKey(key)
+  d.setDate(d.getDate() + n)
+  return toDateKey(d)
+}

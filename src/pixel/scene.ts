@@ -7,9 +7,10 @@ export const SCENE_H = 150
 
 /** Where each raised bed sits in scene pixels. Used by the HTML overlay for tap targets. */
 export const BEDS = [
-  { x: 6, y: 104, w: 44, h: 12 },
-  { x: 58, y: 104, w: 44, h: 12 },
-  { x: 110, y: 104, w: 44, h: 12 },
+  { x: 4, y: 104, w: 35, h: 12 },
+  { x: 43, y: 104, w: 35, h: 12 },
+  { x: 82, y: 104, w: 35, h: 12 },
+  { x: 121, y: 104, w: 35, h: 12 },
 ] as const
 export const PATIO_Y = 124
 
@@ -133,7 +134,7 @@ export function sceneArt(treeStage: number): PixelArt {
     c.rect(b.x, b.y, b.w, b.h, 'u')
     c.rect(b.x + 2, b.y + 2, b.w - 4, 3, 's').rect(b.x + 2, b.y + 4, b.w - 4, 1, 'S')
     c.rect(b.x, b.y, b.w, 1, 'v').rect(b.x, b.y + b.h - 1, b.w, 1, 'U')
-    for (let x = b.x + 10; x < b.x + b.w - 4; x += 11) c.rect(x, b.y + 6, 1, b.h - 7, 'U')
+    for (let x = b.x + 9; x < b.x + b.w - 4; x += 9) c.rect(x, b.y + 6, 1, b.h - 7, 'U')
     c.rect(b.x - 1, b.y - 1, 1, b.h + 1, 'U').rect(b.x + b.w, b.y - 1, 1, b.h + 1, 'U')
   }
 

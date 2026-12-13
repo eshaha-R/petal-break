@@ -9,11 +9,13 @@ export interface Card {
 export const PAIRS = 8
 
 /** Today's 4x4 layout: eight icons, each twice, in a seeded order. */
-export function dailyDeck(dateKey: string): Card[] {
-  const rng = rngFor(dateKey, 'twin-blooms')
+export function dailyDeck(dateKey: string, round = 0): Card[] {
+  const rng = rngFor(dateKey, `twin-blooms#${round}`)
   const icons = shuffle(ICON_NAMES, rng).slice(0, PAIRS)
   return shuffle([...icons, ...icons], rng).map((icon, id) => ({ id, icon }))
 }
+
+export const PERFECT_MOVES = 12
 
 export function rating(moves: number): string {
   if (moves <= 10) return 'Petal-perfect memory'

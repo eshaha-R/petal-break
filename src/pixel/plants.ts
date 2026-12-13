@@ -90,23 +90,94 @@ function drawTulips(c: PixelCanvas, stage: number) {
   })
 }
 
+function sunflowerHead(c: PixelCanvas, x: number, y: number, r: number) {
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI * 2) / 10
+    c.ellipse(x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95, r * 0.5, r * 0.5, 'y')
+  }
+  c.recolor('y', 'Y', (px, py) => (px - x) * 0.6 + (py - y) > r * 0.5)
+  c.circle(x, y, r * 0.62, 'n')
+  c.recolor('n', 'N', (px, py) => (px + py) % 2 === 0 && (px - x) ** 2 + (py - y) ** 2 > r * r * 0.12)
+}
+
+function drawSunflowers(c: PixelCanvas, stage: number) {
+  if (stage === 1) return sprout(c, 11)
+  const h = [0, 0, 8, 14, 18, 21][stage]
+  const top = BASE - h
+  c.line(11, BASE, 11, top + 2, 'j').line(12, BASE, 12, top + 3, 'j')
+  // heart-shaped leaves along the stem
+  const leaves = stage >= 3 ? [BASE - 4, BASE - 9] : [BASE - 4]
+  leaves.forEach((ly, i) => {
+    c.ellipse(i % 2 ? 15.5 : 7.5, ly, 3.2, 1.7, 'g')
+    c.recolor('g', 'G', (_, py) => py > ly + 0.4)
+  })
+  if (stage === 3) c.circle(11.5, top + 1, 2.4, 'g').set(11, top, 'y')
+  if (stage === 4) sunflowerHead(c, 11.5, top + 1, 4)
+  if (stage === 5) {
+    sunflowerHead(c, 11.5, top + 1, 5.2)
+    c.line(5, BASE, 5, BASE - 9, 'j')
+    sunflowerHead(c, 5, BASE - 10, 2.6)
+  }
+}
+
 const DRAWERS: Record<GameId, (c: PixelCanvas, stage: number) => void> = {
   fivePetals: drawLavender,
   leafHunt: drawMint,
   twinBlooms: drawTulips,
+  peekABloom: drawSunflowers,
+}
+
+/**
+ * Wilting is drawn with palette swaps (leaves go olive, petals go dusty) and a
+ * gentle droop (the top of the plant leans and sags). The plant keeps its size:
+ * nothing it has grown is ever taken away.
+ */
+const WILT_PALETTES: Record<string, string>[] = [
+  {},
+  { g: '#b5d49a', G: '#86b276', j: '#7fb27a', m: '#bfe0bf', M: '#7fb894' },
+  {
+    g: '#c9cf95', G: '#a1a86e', j: '#9aa66f', m: '#cdd8b4', M: '#9fae86', x: '#e6ecd4',
+    p: '#e8c3cf', P: '#d0a3b4', l: '#cfc3e0', L: '#a99bc4', y: '#efdca0', Y: '#d6bb73',
+  },
+  {
+    g: '#d3c993', G: '#ada368', j: '#a9a26c', m: '#d6d0aa', M: '#ada67c', x: '#eee8cf',
+    p: '#e2c4c4', P: '#c8a6a8', l: '#d3c6d6', L: '#ad9fb3', y: '#e8d6a2', Y: '#c9b176',
+    w: '#f5efe3', n: '#a8876b', N: '#86684f',
+  },
+]
+const DROOP = [0, 0.06, 0.16, 0.26]
+
+function droop(art: PixelArt, wilt: number): PixelArt {
+  const k = DROOP[wilt]
+  if (!k) return art
+  const sag = wilt >= 2 ? 1 : 0
+  const rows = Array.from({ length: art.h }, () => Array<string>(art.w).fill('.'))
+  art.rows.forEach((row, y) => {
+    const lift = BASE - y
+    const dx = lift > 3 ? Math.round(lift * k) : 0
+    const dy = lift > 8 ? sag + (wilt === 3 && lift > 14 ? 1 : 0) : 0
+    ;[...row].forEach((ch, x) => {
+      if (ch === '.') return
+      const nx = x + dx
+      const ny = y + dy
+      if (nx >= 0 && nx < art.w && ny >= 0 && ny < art.h && rows[ny][nx] === '.') rows[ny][nx] = ch
+    })
+  })
+  return { ...art, rows: rows.map((r) => r.join('')) }
 }
 
 const cache = new Map<string, PixelArt>()
 
-export function plantArt(game: GameId, stage: number): PixelArt {
-  const key = `${game}:${stage}`
+export function plantArt(game: GameId, stage: number, wilt = 0): PixelArt {
+  const key = `${game}:${stage}:${wilt}`
   let art = cache.get(key)
   if (!art) {
     const c = new PixelCanvas(PLANT_W, PLANT_H)
     if (stage === 0) mound(c)
     else DRAWERS[game](c, stage)
     c.outline('o', 'j')
-    art = c.toArt(PAL)
+    art = c.toArt({ ...PAL, ...WILT_PALETTES[wilt] })
+    if (stage > 0) art = droop(art, wilt)
     cache.set(key, art)
   }
   return art

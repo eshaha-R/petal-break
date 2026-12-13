@@ -4,6 +4,7 @@ import { PAL } from './palette'
 export const ICON_NAMES = [
   'heart', 'star', 'moon', 'cloud', 'flower', 'strawberry',
   'mushroom', 'cherry', 'leaf', 'bunny', 'teacup',
+  'key', 'bell', 'sock', 'bow', 'gift', 'button', 'snail', 'acorn',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
@@ -109,6 +110,68 @@ const DRAW: Record<IconName, (c: PixelCanvas) => void> = {
     c.rect(4, 6, 8, 1, 'c')
     c.set(6, 3, 'b').set(7, 2, 'b').set(9, 4, 'b').set(10, 3, 'b')
   },
+  key: (c) => {
+    c.fill('y', (x, y) => {
+      const d = (x - 5) ** 2 + (y - 5.5) ** 2
+      return d <= 12 && d >= 2.6
+    })
+    c.rect(7, 5, 7, 2, 'y').rect(11, 7, 1, 3, 'y').rect(13, 7, 1, 2, 'y')
+    c.recolor('y', 'Y', (_, y) => y > 6.5)
+  },
+  bell: (c) => {
+    c.fill('y', (x, y) => y >= 3 && y <= 12.5 && Math.abs(x - 8) <= 2.2 + (y - 3) * 0.42)
+    c.rect(2, 12, 12, 1, 'y').rect(7, 1, 2, 2, 'Y')
+    c.recolor('y', 'Y', (x) => x > 9.5)
+    c.circle(8, 13.8, 1.2, 'C')
+    c.set(6, 5, 'w').set(6, 6, 'w')
+  },
+  sock: (c) => {
+    c.rect(5, 2, 5, 9, 'b')
+    c.fill('b', (x, y) => ((x - 8) / 5.5) ** 2 + ((y - 12) / 3) ** 2 <= 1 && x > 4)
+    c.rect(5, 2, 5, 2, 'w')
+    c.recolor('b', 'B', (_, y) => y > 6 && y < 8)
+    c.set(12, 12, 'B').set(12, 13, 'B')
+  },
+  bow: (c) => {
+    c.fill('p', (x, y) => inPolygon(x, y, [[8, 8], [2, 3.5], [2, 12.5]]))
+    c.fill('p', (x, y) => inPolygon(x, y, [[8, 8], [14, 3.5], [14, 12.5]]))
+    c.recolor('p', 'P', (x) => x < 4 || x > 12)
+    c.circle(8, 8, 2, 'P').set(7, 7, 'w')
+  },
+  gift: (c) => {
+    c.rect(2, 6, 12, 9, 'l').rect(2, 6, 12, 2, 'L')
+    c.rect(7, 6, 2, 9, 'y')
+    c.rect(2, 9, 12, 1, 'y')
+    c.circle(6, 4, 1.8, 'y').circle(10, 4, 1.8, 'y').set(8, 5, 'Y')
+  },
+  button: (c) => {
+    c.circle(8, 8, 6.2, 'm')
+    c.recolor('m', 'M', (x, y) => x + y > 18)
+    c.fill('M', (x, y) => {
+      const d = (x - 8) ** 2 + (y - 8) ** 2
+      return d <= 17 && d >= 12
+    })
+    ;[[6, 6], [10, 6], [6, 10], [10, 10]].forEach(([x, y]) => c.set(x, y, 'k'))
+    c.set(4, 5, 'w')
+  },
+  snail: (c) => {
+    c.rect(2, 12, 12, 2, 'c').ellipse(13, 11, 1.8, 2.4, 'c')
+    c.line(12, 9, 11, 6, 'C').line(14, 9, 15, 6, 'C')
+    c.circle(7, 8.5, 4.6, 'l')
+    c.recolor('l', 'L', (x, y) => {
+      const a = Math.atan2(y - 8.5, x - 7)
+      const r = Math.hypot(x - 7, y - 8.5)
+      return Math.abs(((r - a * 0.7 + 20) % 2.6) - 1.3) < 0.45
+    })
+    c.set(13, 10, 'k')
+  },
+  acorn: (c) => {
+    c.ellipse(8, 10.5, 4.2, 4.6, 'C')
+    c.recolor('C', 'n', (x) => x > 9.5)
+    c.ellipse(8, 6, 5.6, 2.6, 'N')
+    c.rect(7, 1, 2, 3, 'N')
+    c.set(6, 9, 'w')
+  },
 }
 
 const cache = new Map<IconName, PixelArt>()
@@ -128,5 +191,16 @@ export function iconArt(name: IconName): PixelArt {
 export const ICON_LABELS: Record<IconName, string> = {
   heart: 'heart', star: 'star', moon: 'moon', cloud: 'cloud', flower: 'flower',
   strawberry: 'strawberry', mushroom: 'mushroom', cherry: 'cherries', leaf: 'leaf',
-  bunny: 'bunny', teacup: 'teacup',
+  bunny: 'bunny', teacup: 'teacup', key: 'key', bell: 'bell', sock: 'sock', bow: 'bow',
+  gift: 'gift', button: 'button', snail: 'snail', acorn: 'acorn',
+}
+
+/**
+ * The colour family each icon is mostly made of, so the hidden-object game can
+ * recolour it (a blue teacup versus a pink one). Null means it is not recoloured.
+ */
+export const ICON_FAMILY: Record<IconName, string | null> = {
+  heart: 'r', star: 'y', moon: 'y', cloud: null, flower: 'p', strawberry: 'r',
+  mushroom: 'r', cherry: 'r', leaf: 'g', bunny: null, teacup: 'b',
+  key: 'y', bell: 'y', sock: 'b', bow: 'p', gift: 'l', button: 'm', snail: 'l', acorn: null,
 }

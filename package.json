@@ -1,7 +1,7 @@
 {
   "name": "petal-break",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",
     "@fontsource/press-start-2p": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -33,6 +34,6 @@
     "vitest": "^5.1.2",
     "word-list": "^4.1.0"
   },
-  "description": "A break that ends: three tiny daily games that grow a pixel garden.",
+  "description": "A break that ends: three short game breaks a day that grow a pixel garden.",
   "license": "MIT"
 }

@@ -1,38 +1,51 @@
 import { useState } from 'react'
+import { BreakView } from './components/BreakView'
 import { DoneView } from './components/DoneView'
 import { GardenView } from './components/GardenView'
 import { Handheld, type NavView } from './components/Handheld'
-import { AboutView, HowToView } from './components/InfoViews'
-import { Session } from './components/Session'
+import { HowToView } from './components/InfoViews'
+import { MoreView } from './components/MoreView'
+import { RestView } from './components/RestView'
 import { WeekView } from './components/WeekView'
+import { BREAKS_PER_DAY, breaksLeft } from './lib/breaks'
 import { prettyDate } from './lib/date'
-import { doneCount } from './lib/session'
 import { useSave } from './lib/SaveContext'
 
-type View = NavView | 'session' | 'done'
+type View = NavView | 'break' | 'done' | 'rest'
 
 export default function App() {
-  const { today, day } = useSave()
-  const [view, setView] = useState<View>('garden')
+  const { save, today, status } = useSave()
+  const [view, setView] = useState<View>(() => (status.kind === 'active' ? 'break' : 'garden'))
+  const [doneBreak, setDoneBreak] = useState<string | null>(null)
 
-  const navigate = (v: NavView) => {
+  const go = (v: View) => {
     setView(v)
     document.getElementById('screen')?.scrollTo({ top: 0 })
   }
 
+  const inFlow = view === 'break' || view === 'done' || view === 'rest'
   return (
     <Handheld
       title={`✿ ${prettyDate(today)}`}
-      hearts={{ filled: doneCount(day), total: day.order.length }}
-      active={view === 'session' || view === 'done' ? null : view}
-      onNavigate={navigate}
+      hearts={{ filled: breaksLeft(save, today), total: BREAKS_PER_DAY }}
+      active={inFlow ? null : view}
+      onNavigate={go}
     >
-      {view === 'garden' && <GardenView onStart={() => setView('session')} />}
-      {view === 'session' && <Session onComplete={() => setView('done')} />}
-      {view === 'done' && <DoneView onBack={() => setView('garden')} />}
+      {view === 'garden' && <GardenView onBreak={() => go('break')} onRest={() => go('rest')} />}
+      {view === 'break' && (
+        <BreakView
+          onEnded={(id) => {
+            setDoneBreak(id)
+            go('done')
+          }}
+          onLeave={() => go('garden')}
+        />
+      )}
+      {view === 'done' && <DoneView breakId={doneBreak} onBack={() => go('garden')} />}
+      {view === 'rest' && <RestView onBack={() => go('garden')} />}
       {view === 'week' && <WeekView />}
       {view === 'how' && <HowToView />}
-      {view === 'about' && <AboutView />}
+      {view === 'more' && <MoreView />}
     </Handheld>
   )
 }

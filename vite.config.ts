@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'Petal Break',
         short_name: 'Petal Break',
-        description: 'A break that ends: three tiny daily games that grow a pixel garden.',
+        description: 'A break that ends: three short game breaks a day that grow a pixel garden.',
         theme_color: '#f4bac6',
         background_color: '#f0e5d3',
         display: 'standalone',

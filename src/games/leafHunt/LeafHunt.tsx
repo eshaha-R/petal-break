@@ -7,13 +7,13 @@ export interface LeafHuntState {
   elapsed: number // seconds
 }
 
-export const TIME_LIMIT = 180
-const CAPSULES = ['#cdb9f4', '#f8bdd3', '#b7e9d1', '#ffd2b5', '#bfe0f6', '#fbe8a6']
+export const TIME_LIMIT = 240
+const CAPSULES = ['#cdb9f4', '#f8bdd3', '#b7e9d1', '#ffd2b5', '#bfe0f6', '#fbe8a6', '#e8c6f2', '#c9ecb4']
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-export function LeafHunt({ dateKey, saved, onSave, onFinish }: GameProps<LeafHuntState>) {
-  const puzzle = useMemo(() => dailyLeafHunt(dateKey), [dateKey])
+export function LeafHunt({ dateKey, round, saved, onSave, onFinish }: GameProps<LeafHuntState>) {
+  const puzzle = useMemo(() => dailyLeafHunt(dateKey, round), [dateKey, round])
   const { size, grid, placements, words, theme } = puzzle
   const [found, setFound] = useState<string[]>(saved?.found ?? [])
   const [elapsed, setElapsed] = useState(saved?.elapsed ?? 0)
@@ -167,7 +167,13 @@ export function LeafHunt({ dateKey, saved, onSave, onFinish }: GameProps<LeafHun
   const finish = () =>
     onFinish(
       allFound
-        ? { won: true, headline: `All ${words.length} leaves found`, detail: `${theme.emoji} ${theme.name}, in ${fmt(elapsed)}.` }
+        ? {
+            won: true,
+            headline: `All ${words.length} leaves found`,
+            detail: `${theme.emoji} ${theme.name}, in ${fmt(elapsed)}.`,
+            perfect: true,
+            perfectNote: 'every word before the vine filled',
+          }
         : { won: false, headline: `Found ${found.length} of ${words.length}`, detail: `${theme.emoji} ${theme.name}. The vine ran out of time, and that's fine.` },
     )
 
